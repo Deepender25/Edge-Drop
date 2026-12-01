@@ -496,7 +496,13 @@ Apache License 2.0. See [LICENSE](LICENSE). Commercial and non-commercial use, m
 ## <img src=".github/readme/art/icon-star.svg" width="26" height="26" align="top" alt=""> Star history
 
 <p align="center">
-  <a href="https://github.com/Deepender25/Edge-Drop/stargazers"><img src=".github/readme/art/star-history.svg" width="800" alt="Edge-Drop star history: 649 stars as of 30 October 2026"></a>
+  <a href="https://www.star-history.com/#deepender25/edge-drop&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=deepender25/edge-drop&type=Date&theme=dark">
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=deepender25/edge-drop&type=Date">
+      <img alt="Edge-Drop star history chart" src="https://api.star-history.com/svg?repos=deepender25/edge-drop&type=Date" width="800">
+    </picture>
+  </a>
 </p>
 
 <p align="center"><img src=".github/readme/art/footer.svg" width="800" alt=""></p>
