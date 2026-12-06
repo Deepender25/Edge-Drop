@@ -34,6 +34,13 @@ export interface InvokeMap {
   /** Fetch the full text payload from disk for a large text item on-demand. */
   'item:get-full-text': { args: [id: string]; result: string }
 
+  /**
+   * Fetch everything a text/link drag needs: the full text (the list only
+   * carries a 300-char preview) and the rich HTML the list deliberately keeps
+   * in main. Absent for non-text items.
+   */
+  'item:get-drag-text': { args: [id: string]; result: { text: string; html?: string } }
+
   /** Remove a specific sub-item from a bundle. */
   'item:remove-subitem': { args: [req: DragRequest]; result: boolean }
 
@@ -214,6 +221,14 @@ export interface EventMap {
 export interface SendMap {
   /** Begin a native OS drag of an item (or one file of a bundle) out of the app. */
   'item:start-drag': { args: [req: DragRequest] }
+  /**
+   * A text/link card's HTML5 drag started. Main pauses its always-on-top
+   * heartbeat and brackets the gesture as our own so the OS drag ghost stays
+   * visible and the shelf is not mistaken for an incoming drag.
+   */
+  'item:text-drag-start': { args: [id: string] }
+  /** The text/link HTML5 drag ended; `dropped` is false when the user cancelled it. */
+  'item:text-drag-end': { args: [dropped: boolean] }
   /** Pre-stage drag file and warm icon in background before drag begins. */
   'item:prestage-drag': { args: [req: DragRequest] }
   /** Synchronize tutorial step */

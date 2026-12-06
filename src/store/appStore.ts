@@ -106,6 +106,13 @@ interface AppState {
   /** True while an OS file drag is hovering the panel (prevents premature close). */
   dragActive: boolean
   /**
+   * True while a text/link card is being dragged out through HTML5 DnD. The
+   * pointer leaves the shelf as soon as the drag starts, so without this the
+   * close timer would hide the source window mid-gesture.
+   */
+  textDragActive: boolean
+  setTextDragActive: (active: boolean) => void
+  /**
    * True while main sees a drag from another app in progress anywhere on
    * screen (before it reaches the window): the edge bar gets ready for it and
    * the shelf opens straight into its drop zone.
@@ -294,6 +301,7 @@ export const useStore = create<AppState>((set, get) => ({
     }
   },
   dragActive: false,
+  textDragActive: false,
   externalDrag: false,
   setExternalDrag: (externalDrag) => {
     if (get().externalDrag !== externalDrag) set({ externalDrag })
@@ -552,7 +560,7 @@ export const useStore = create<AppState>((set, get) => ({
       // NOTE: Do NOT reset styleFlyoutOpen here — closePanel() handles the
       // sequencing so the flyout exit animation completes before the panel closes.
       // Only reset previewItemId so the normal preview flyout clears correctly.
-      set({ previewItemId: null, previewItemRect: null, expandedStackId: null, cardMenu: null, cardMenuRect: null, cardMenuStayUntil: 0 })
+      set({ previewItemId: null, previewItemRect: null, expandedStackId: null, cardMenu: null, cardMenuRect: null, cardMenuStayUntil: 0, textDragActive: false })
       edge.setPreviewMode(false)
     }
   },
@@ -574,6 +582,9 @@ export const useStore = create<AppState>((set, get) => ({
     })
   },
   setDragActive: (dragActive) => set({ dragActive }),
+  setTextDragActive: (textDragActive) => {
+    if (get().textDragActive !== textDragActive) set({ textDragActive })
+  },
   setInternalDragReq: (internalDragReq) => {
     if (internalDragReq === null) {
       set({ internalDragReq: null, dragActive: false, dropTargetId: null })
