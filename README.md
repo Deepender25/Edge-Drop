@@ -37,6 +37,9 @@
 > [!NOTE]
 > Edge-Drop is an independent open-source project. It is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or the Microsoft Edge browser in any way.
 
+> [!IMPORTANT]
+> **This repository is a modified fork of [Deepender25/Edge-Drop](https://github.com/Deepender25/Edge-Drop).** The look, feel and feature set are unchanged. The one addition lets text and link cards be dragged out into other applications as real text, URLs and HTML. The fork is distributed under the same Apache-2.0 terms; see [NOTICE](NOTICE) for the attribution and a description of the changes.
+
 <p align="center"><img src=".github/readme/art/divider-1.svg" width="800" alt=""></p>
 
 ## <img src=".github/readme/art/icon-edge.svg" width="26" height="26" align="top" alt=""> Why Edge-Drop

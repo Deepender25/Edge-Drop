@@ -201,6 +201,9 @@ When a drag begins on a `ClipboardItemCard`:
 3. If the item is an in-memory image or text snippet, the Main process writes it to a clean temporary file (`C:\Users\<user>\AppData\Roaming\edge-drop\temp\item-<id>.png`).
 4. Node.js invokes `event.sender.startDrag({ file: absPath, icon: nativeImageThumb })`, handing full control over to the Windows OLE Drag loop.
 
+### Text and Links Keep the HTML5 Drag
+Files and images must travel as real OS file handles, but plain text and links are exactly what the browser drag protocol is for. Dragging a text or link card therefore leaves Chromium's HTML5 drag intact and exports `text/plain`, plus `text/uri-list` and `text/html` for links. That is what lets a note or a URL drop straight into any editor, terminal or address bar instead of arriving as a `.txt` attachment. The list payload only carries a 300-character preview and keeps rich HTML in main, so the full text and HTML are fetched on hover or pointerdown with `item:get-drag-text` before the gesture begins.
+
 ---
 
 ## 7. UI/UX & Motion Design System

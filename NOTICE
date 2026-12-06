@@ -1,0 +1,23 @@
+Edge-Drop
+Copyright (c) Edge-Drop contributors
+
+This distribution is a modified fork of the Edge-Drop project:
+  https://github.com/Deepender25/Edge-Drop
+
+The original project is licensed under the Apache License, Version 2.0.
+A copy of that license is included in LICENSE.
+
+Modifications made in this fork (2026):
+  - Text and link cards can be dragged out of the shelf into other
+    applications using Chromium's HTML5 drag data (text/plain,
+    text/uri-list and text/html).
+  - The full text and rich HTML of a card are prefetched on hover or
+    pointerdown so long notes and formatted links export completely.
+  - The shelf stays open for the duration of a text drag, and a drop
+    outside the shelf counts as a use when "move pasted items to top"
+    is enabled.
+
+Files and images keep the original native OLE drag behaviour. No visual
+or behavioural changes were made to the rest of the application.
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
