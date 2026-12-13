@@ -34,6 +34,14 @@
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-3c5cec?style=flat-square&labelColor=0c1ea8">
 </p>
 
+<p align="center">
+  <a href="https://sites.edgedrop.app" target="_blank"><img src=".github/readme/edgesites-banner.webp" width="100%" alt="New and free from the maker of Edge-Drop: EdgeSites, website design prompts for AI coding tools. Pick a design, copy its prompt and paste it into Claude Code, Cursor, Lovable, Bolt or v0. Browse the designs at sites.edgedrop.app"></a>
+</p>
+
+<p align="center">
+  <sub><b>New from the maker of Edge-Drop:</b> <a href="https://sites.edgedrop.app" target="_blank"><b>EdgeSites</b></a>, a free gallery of website design prompts. Pick a design, copy its prompt and paste it into your coding agent to build it.<br/><a href="https://sites.edgedrop.app" target="_blank">Browse the designs</a> &nbsp;·&nbsp; <a href="https://sites.edgedrop.app/tutorials" target="_blank">Tutorials</a> &nbsp;·&nbsp; <a href="https://sites.edgedrop.app/blog" target="_blank">Blog</a></sub>
+</p>
+
 > [!NOTE]
 > Edge-Drop is an independent open-source project. It is not affiliated with, endorsed by, sponsored by, or connected to Microsoft or the Microsoft Edge browser in any way.
 
