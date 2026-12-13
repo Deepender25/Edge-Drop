@@ -294,6 +294,7 @@ export function useEdgeHover(): void {
       if (!state.open) return
       if (state.sliderActive || state.edgeTransition?.active) return
       if (state.dragActive && !state.internalDragReq) return
+      if (state.textDragActive) return
 
       // If any flyout is open, let it play its exit spring first.
       // The Electron window resize (inside setOpen) would cut the flyout animation
@@ -330,6 +331,7 @@ export function useEdgeHover(): void {
       const state = useStore.getState()
       if (state.sliderActive || state.edgeTransition?.active) return
       if (state.dragActive && !state.internalDragReq) return
+      if (state.textDragActive) return
       if (graceTimer !== undefined) return // already closing
 
       // If position/display/slider was recently changed (< 1.75s ago), wait out remaining preview stay window
@@ -793,6 +795,7 @@ export function useEdgeHover(): void {
       // Don't close during an external OS file drag — the drag surface may
       // temporarily shift focus to the OS drag-ghost or file manager.
       if (state.dragActive && !state.internalDragReq) return
+      if (state.textDragActive) return
       scheduleClose(400)
     }
 

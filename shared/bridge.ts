@@ -27,6 +27,8 @@ export interface EdgeApi {
   deleteBatchItems: (ids: string[]) => Promise<import('./types').ClipboardItemDto[]>
   clearItems: () => Promise<import('./types').ClipboardItemDto[]>
   getFullText: (id: string) => Promise<string>
+  /** Full text plus rich HTML for a text/link drag (see ipc 'item:get-drag-text'). */
+  getDragText: (id: string) => Promise<{ text: string; html?: string }>
   removeSubitem: (req: DragRequest) => Promise<boolean>
   copyItem: (id: string) => Promise<boolean>
   copySubitem: (req: DragRequest) => Promise<boolean>
@@ -54,6 +56,13 @@ export interface EdgeApi {
    * from the DOM `dragstart` event, and main calls `event.sender.startDrag`.
    */
   startDrag: (req: DragRequest) => void
+  /**
+   * A text/link card started (or ended) an HTML5 drag carrying real text,
+   * `text/uri-list` and `text/html` instead of a .txt file. Main uses these to
+   * keep the drag ghost visible for the whole gesture.
+   */
+  startTextDrag: (id: string) => void
+  endTextDrag: (dropped?: boolean) => void
   /**
    * Pre-stage a drag request in the background (e.g. on hover or pointerdown)
    * so drag initiation is 0ms.
