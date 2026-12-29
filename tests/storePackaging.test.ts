@@ -6,7 +6,7 @@ import { STORE_STARTUP_TASK_ID } from '../electron/main/config'
 const root = join(__dirname, '..')
 
 function read(rel: string): string {
-  return readFileSync(join(root, rel), 'utf8')
+  return readFileSync(join(root, rel), 'utf8').replace(/\r\n/g, '\n')
 }
 
 describe('GitHub vs Store packaging contracts (on-disk, not assumed)', () => {
