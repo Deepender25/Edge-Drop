@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 function read(relPath: string): string {
-  return readFileSync(resolve(__dirname, '..', relPath), 'utf8')
+  return readFileSync(resolve(__dirname, '..', relPath), 'utf8').replace(/\r\n/g, '\n')
 }
 
 describe('Horizontal Card Shelf Settings Layout', () => {
