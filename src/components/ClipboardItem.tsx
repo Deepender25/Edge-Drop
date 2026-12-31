@@ -37,6 +37,7 @@ import '../styles/item.css'
 import { tryPaste } from '../lib/tryPaste'
 import { parseColor } from '../lib/colorUtils'
 import { externalHref } from '../lib/urlPreview'
+import { buildTextDragPayload } from '../lib/textDrag'
 import { useTranslation, t } from '../i18n'
 import { useRelativeTimeTick } from '../hooks/useRelativeTimeTick'
 
@@ -212,29 +213,66 @@ const ClipboardItemBase = forwardRef<HTMLDivElement, Props>(({ item }, ref) => {
     setExpandedFlag(false)
   }, [setExpandedFlag])
 
+  // Full text and rich HTML for a drag: the list payload truncates long text
+  // and keeps HTML in main. Warm both as soon as the pointer shows intent
+  // (hover or press). By the time the pointer travels far enough to start a
+  // drag, the IPC round-trip is done and `dragPayloadRef` holds every
+  // character — dragstart itself cannot await.
+  const dragPayloadRef = useRef<{ text: string; html?: string } | null>(null)
+  useEffect(() => { dragPayloadRef.current = null }, [item.id])
+  const needsDragPayload =
+    item.data.kind === 'text' && (!!item.data.hasFullPayload || !!item.data.hasHtml)
+
+  const handleTextDragPrefetch = useCallback(() => {
+    if (!needsDragPayload || dragPayloadRef.current) return
+    window.edge.getDragText(item.id)
+      .then((payload) => { dragPayloadRef.current = payload })
+      .catch(() => {})
+  }, [item.id, needsDragPayload])
+
   const handleDragStart = useCallback((e: React.DragEvent, req: DragRequest) => {
     if (item.data.kind === 'text') {
-      // We no longer support dragging text/links.
-      // Prevent the default browser drag behavior (e.g. text selection dragging) entirely.
-      e.preventDefault()
+      // Text and links travel through the renderer's HTML5 drag so the OS
+      // receives real `text/plain`, `text/uri-list` and `text/html` — not a
+      // staged .txt file. Never preventDefault here: Chromium owns the drag
+      // and exports these formats to whatever app the user drops onto.
+      const dt = e.dataTransfer
+      if (!dt) return
+      dt.effectAllowed = 'copy'
+
+      const d = item.data
+      const fetched = dragPayloadRef.current
+      const fullText = d.hasFullPayload ? fetched?.text : null
+      const fullHtml = d.hasHtml ? fetched?.html : undefined
+      const payload = buildTextDragPayload(d, fullText, fullHtml)
+
+      dt.setData('text/plain', payload.plain)
+      if (payload.uri) dt.setData('text/uri-list', payload.uri)
+      if (payload.html) dt.setData('text/html', payload.html)
+
+      // Let the shelf stay put while the pointer is outside dropping the text.
+      useStore.getState().setTextDragActive(true)
+      window.edge.startTextDrag(item.id)
       return
-    } else {
-      // Images and files need OS-level file handles via Electron's startDrag.
-      // Cancel the HTML5 drag (preventDefault) so the browser doesn't run its
-      // own ghost in parallel; Electron's startDrag starts an independent OLE
-      // drag managed by the OS. Fire the IPC synchronously so main calls
-      // event.sender.startDrag(...) on the same tick.
-      e.preventDefault()
-      setInternalDragReq(req)
-      startDrag(req)
     }
+
+    // Images and files need OS-level file handles via Electron's startDrag.
+    // Cancel the HTML5 drag (preventDefault) so the browser doesn't run its
+    // own ghost in parallel; Electron's startDrag starts an independent OLE
+    // drag managed by the OS. Fire the IPC synchronously so main calls
+    // event.sender.startDrag(...) on the same tick.
+    e.preventDefault()
+    setInternalDragReq(req)
+    startDrag(req)
   }, [item.data, startDrag, setInternalDragReq])
 
   const handlePrestage = useCallback(() => {
-    if (item.data.kind !== 'text' && !isPreviewing) {
+    if (item.data.kind === 'text') {
+      handleTextDragPrefetch()
+    } else if (!isPreviewing) {
       window.edge.prestageDrag({ id: item.id })
     }
-  }, [item.data.kind, isPreviewing, item.id])
+  }, [item.data.kind, isPreviewing, item.id, handleTextDragPrefetch])
 
   const pointerStartRef = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const wasPreviewingRef = useRef(false)
@@ -348,7 +386,7 @@ const ClipboardItemBase = forwardRef<HTMLDivElement, Props>(({ item }, ref) => {
       <div
         className={`item-main${isPreviewing ? ' force-actions previewing' : ''}`}
         data-id={item.id}
-        draggable={!isPreviewing && item.data.kind !== 'text' && (!isBundle || !expanded)}
+        draggable={!isPreviewing && (!isBundle || !expanded)}
         onMouseEnter={handlePrestage}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -359,6 +397,7 @@ const ClipboardItemBase = forwardRef<HTMLDivElement, Props>(({ item }, ref) => {
         }}
         onDragEnd={() => {
           setInternalDragReq(null)
+          useStore.getState().setTextDragActive(false)
         }}
         onDragOver={(e) => {
           const activeDrag = useStore.getState().internalDragReq

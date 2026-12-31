@@ -82,14 +82,38 @@ function setInternalDragState(active: boolean): void {
   }
 }
 
+/**
+ * Text/link cards use the renderer's HTML5 drag so the OS receives real text,
+ * a URI and HTML — not a staged .txt file. Main needs to know when that drag
+ * is running so it can keep its always-on-top heartbeat out of the drag
+ * ghost's way; the preload owns the start/end lifetime because `dragend`
+ * always fires here even when the drop lands in another application.
+ */
+let textDragActive = false
+
+function startTextDrag(id: string): void {
+  textDragActive = true
+  send('item:text-drag-start', id)
+}
+
+function endTextDrag(dropped = true): void {
+  if (!textDragActive) return
+  textDragActive = false
+  send('item:text-drag-end', dropped)
+}
+
 const win: any = (globalThis as any).window || globalThis
 
 win.addEventListener('dragstart', () => {
   setInternalDragState(true)
 }, true)
 
-win.addEventListener('dragend', () => {
+win.addEventListener('dragend', (e: { dataTransfer?: { dropEffect?: string } | null }) => {
   setInternalDragState(false)
+  // `dropEffect` is 'none' when the gesture was cancelled (Esc, dropped on
+  // nothing that accepts it); a real drop leaves copy/move/link behind.
+  const effect = e?.dataTransfer?.dropEffect
+  endTextDrag(effect !== 'none')
 }, true)
 
 win.addEventListener('dragover', (e: any) => {
@@ -184,6 +208,7 @@ const api = {
   deleteBatchItems: (ids: string[]) => invoke('item:delete-batch', ids),
   clearItems: () => invoke('item:clear'),
   getFullText: (id: string) => invoke('item:get-full-text', id),
+  getDragText: (id: string) => invoke('item:get-drag-text', id),
   copyItem: (id: string) => invoke('item:copy', id),
   copySubitem: (req: import('../../shared/types').DragRequest) => invoke('item:copy-subitem', req),
   pasteItem: (id: string, opts?: { plain?: boolean }) => invoke('item:paste', id, opts),
@@ -203,6 +228,8 @@ const api = {
     setInternalDragState(true)
     send('item:start-drag', req)
   },
+  startTextDrag: (id: string) => startTextDrag(id),
+  endTextDrag: (dropped?: boolean) => endTextDrag(dropped !== false),
   prestageDrag: (req: DragRequest) => send('item:prestage-drag', req),
   addFiles: (paths: string[]) => invoke('item:add-files', paths),
   addItemData: (data: import('../../shared/types').ItemData) => invoke('item:add-data', data),

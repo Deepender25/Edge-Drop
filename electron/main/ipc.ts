@@ -363,6 +363,17 @@ export function registerIpc(): void {
     return getStore().getFullText(id)
   })
 
+  // The list DTO strips rich HTML (it can be large) and truncates long text,
+  // so a drag warms both here on hover/press and exports them at dragstart.
+  handle('item:get-drag-text', (id) => {
+    const item = getStore().get(id)
+    if (!item || item.data.kind !== 'text') return { text: '' }
+    return {
+      text: getStore().getFullText(id),
+      html: item.data.html
+    }
+  })
+
   handle('item:copy', async (id) => {
     const item = getStore().get(id)
     console.log('[IPC] item:copy id=', id, 'found=', !!item)
@@ -876,6 +887,56 @@ function on<C extends SendChannel>(
 export function registerSendListeners(): void {
   on('window:resync-hover', () => {
     resyncHover()
+  })
+
+  // A text/link card is dragged as real text through Chromium's HTML5 drag.
+  // Windows shows the drag ghost in a layer below always-on-top windows, so
+  // the same heartbeat pause used by native file drags applies here. The
+  // watchdog releases the window if a renderer dies mid-gesture.
+  let textDragItemId: string | null = null
+  let textDragWatchdog: ReturnType<typeof setTimeout> | null = null
+
+  const releaseTextDrag = (): void => {
+    if (textDragWatchdog !== null) {
+      clearTimeout(textDragWatchdog)
+      textDragWatchdog = null
+    }
+    textDragItemId = null
+    setOwnDragActive(false)
+    setHeartbeatPaused(false)
+  }
+
+  on('item:text-drag-start', (_sender, id) => {
+    textDragItemId = id
+    setHeartbeatPaused(true)
+    setOwnDragActive(true)
+    if (textDragWatchdog !== null) clearTimeout(textDragWatchdog)
+    textDragWatchdog = setTimeout(() => {
+      textDragWatchdog = null
+      textDragItemId = null
+      setOwnDragActive(false)
+      setHeartbeatPaused(false)
+    }, 30_000)
+  })
+
+  on('item:text-drag-end', (sender, dropped) => {
+    const id = textDragItemId
+    releaseTextDrag()
+    // A cancelled gesture (Esc, dropped back on the shelf) is not a use.
+    if (!id || !dropped) return
+    // Only a drop outside the shelf counts as a use, mirroring native drags.
+    const { screen, BrowserWindow } = require('electron')
+    const point = screen.getCursorScreenPoint()
+    const win = BrowserWindow.fromWebContents(sender)
+    const inside = !!win && !win.isDestroyed() && (() => {
+      const bounds = win.getBounds()
+      return point.x >= bounds.x && point.x <= bounds.x + bounds.width &&
+             point.y >= bounds.y && point.y <= bounds.y + bounds.height
+    })()
+    if (!inside && loadSettings().movePastedToTop !== false && getStore().get(id)) {
+      getStore().touch(id)
+      pushState.items({ reason: 'usage' })
+    }
   })
 
   on('item:start-drag', (sender, req) => {
